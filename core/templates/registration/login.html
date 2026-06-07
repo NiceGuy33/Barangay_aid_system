@@ -1,0 +1,31 @@
+{% extends 'core/base_auth.html' %}
+
+{% block title %}Login{% endblock %}
+
+{% block auth_content %}
+  <h1 class="auth-title">Sign in</h1>
+
+  <form method="post" class="form">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+
+    <label class="label">
+      <span>Username</span>
+      {{ form.username }}
+      {{ form.username.errors }}
+    </label>
+
+    <label class="label">
+      <span>Password</span>
+      {{ form.password }}
+      {{ form.password.errors }}
+    </label>
+
+    <button class="btn btn-primary" type="submit">Login</button>
+  </form>
+
+  <p class="muted">
+    No account? <a href="{% url 'core:signup' %}">Sign up</a>
+  </p>
+{% endblock %}
+

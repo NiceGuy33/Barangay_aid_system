@@ -1,0 +1,39 @@
+{% extends 'core/base.html' %}
+{% block title %}{% if action_name %}{{ action_name }} ID Request{% else %}New ID Request{% endif %}{% endblock %}
+{% block content %}
+  <div class="card" style="max-width: 600px; margin: 0 auto;">
+    <h2>
+      {% if action_name %}
+        {{ action_name }} ID Request for {{ resident }}
+      {% else %}
+        Create ID Request for {{ resident }}
+      {% endif %}
+    </h2>
+    
+    {% if idreq %}
+      <!-- Show Request Details to Reviewer -->
+      <div style="margin-bottom: 20px; padding: 12px; background: rgba(255, 255, 255, 0.03); border-radius: 8px; border: 1px solid var(--glass-border);">
+        <p style="margin-bottom: 6px;"><strong style="color: var(--text-white);">Request Code:</strong> {{ idreq.request_code }}</p>
+        <p style="margin-bottom: 6px;"><strong style="color: var(--text-white);">Current Status:</strong> <span class="badge badge-{{ idreq.status }}">{{ idreq.get_status_display }}</span></p>
+        <p style="margin-bottom: 0;"><strong style="color: var(--text-white);">Purpose of ID:</strong> {{ idreq.purpose|default:"—" }}</p>
+      </div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      
+      <div class="btn-group" style="margin-top: 24px;">
+        <button class="btn {% if action_name == 'Reject' %}btn-danger{% else %}btn-primary{% endif %}" type="submit">
+          {% if action_name %}
+            Confirm {{ action_name }}
+          {% else %}
+            Submit Request
+          {% endif %}
+        </button>
+        <a href="{% url 'core:resident_detail' resident.pk %}" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}
+

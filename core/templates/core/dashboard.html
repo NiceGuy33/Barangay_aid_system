@@ -1,0 +1,91 @@
+{% extends 'core/base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+  <div class="header-actions">
+    <h2>Dashboard</h2>
+    <a href="{% url 'core:resident_create' %}" class="btn btn-primary">Add New Resident</a>
+  </div>
+
+  <!-- Metric Grid -->
+  <div class="dashboard-grid">
+    <div class="card metric-card">
+      <div class="metric-info">
+        <span class="metric-label">Residents</span>
+        <span class="metric-value">{{ residents_count }}</span>
+      </div>
+      <div class="metric-icon">👥</div>
+    </div>
+    
+    <div class="card metric-card">
+      <div class="metric-info">
+        <span class="metric-label">ID Requests</span>
+        <span class="metric-value">{{ requests_count }}</span>
+      </div>
+      <div class="metric-icon">📄</div>
+    </div>
+    
+    <div class="card metric-card">
+      <div class="metric-info">
+        <span class="metric-label">Pending Review</span>
+        <span class="metric-value">{{ pending_count }}</span>
+      </div>
+      <div class="metric-icon">⏳</div>
+    </div>
+  </div>
+
+  <!-- Search Bar -->
+  <form method="get" action="{% url 'core:dashboard' %}" class="search-container">
+    <div class="search-input-wrapper">
+      <span class="search-icon">🔍</span>
+      <input type="text" name="q" value="{{ query }}" placeholder="Search residents by name or address..." class="search-input" />
+    </div>
+    <button type="submit" class="btn btn-primary">Search</button>
+    {% if query %}
+      <a href="{% url 'core:dashboard' %}" class="btn btn-secondary">Clear</a>
+    {% endif %}
+  </form>
+
+  <!-- Recent / Searched Residents -->
+  <div class="card">
+    <h3 style="margin-bottom:16px;">
+      {% if query %}
+        Search Results for "{{ query }}"
+      {% else %}
+        Recent Residents
+      {% endif %}
+    </h3>
+    
+    {% if my_residents %}
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Address</th>
+              <th>Birthdate</th>
+              <th style="text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in my_residents %}
+              <tr>
+                <td><strong>{{ r }}</strong></td>
+                <td>{{ r.address|default:"—" }}</td>
+                <td>{{ r.birthdate|default:"—" }}</td>
+                <td style="text-align: right;">
+                  <a href="{% url 'core:resident_detail' r.pk %}" class="btn btn-secondary btn-sm">View Details</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-state-icon">👥</div>
+        <p>No residents found.</p>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}
+

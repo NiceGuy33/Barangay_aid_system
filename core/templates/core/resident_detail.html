@@ -1,0 +1,113 @@
+{% extends 'core/base.html' %}
+{% block title %}Resident Details - {{ resident }}{% endblock %}
+{% block content %}
+  <div class="header-actions">
+    <h2>Resident File</h2>
+    <a href="{% url 'core:dashboard' %}" class="btn btn-secondary">← Back to Dashboard</a>
+  </div>
+
+  <div class="detail-grid animate-fade-in">
+    <!-- Profile Card (Left) -->
+    <div class="card profile-card">
+      <h3 style="border-bottom: 1px solid var(--glass-border); padding-bottom: 12px; margin-bottom: 8px;">
+        👤 {{ resident }}
+      </h3>
+      
+      <div class="profile-field">
+        <span class="profile-field-label">Full Name</span>
+        <span class="profile-field-value">{{ resident.first_name }} {% if resident.middle_name %}{{ resident.middle_name }} {% endif %}{{ resident.last_name }}{% if resident.suffix %} {{ resident.suffix }}{% endif %}</span>
+      </div>
+      
+      <div class="profile-field">
+        <span class="profile-field-label">Birthdate</span>
+        <span class="profile-field-value">{{ resident.birthdate|date:"F d, Y"|default:"—" }}</span>
+      </div>
+      
+      <div class="profile-field">
+        <span class="profile-field-label">Address</span>
+        <span class="profile-field-value">{{ resident.address|default:"—" }}</span>
+      </div>
+      
+      <div class="profile-field">
+        <span class="profile-field-label">Record Created</span>
+        <span class="profile-field-value">{{ resident.created_at|date:"M d, Y, h:i A" }}</span>
+      </div>
+    </div>
+
+    <!-- Actions Panel (Right) -->
+    <div class="card">
+      <h3 style="margin-bottom: 16px;">Quick Actions</h3>
+      <div class="btn-group" style="flex-direction: column; width: 100%;">
+        <a href="{% url 'core:idrequest_create' resident.pk %}" class="btn btn-primary" style="width: 100%;">🎫 Request Barangay ID</a>
+        <a href="{% url 'core:resident_edit' resident.pk %}" class="btn btn-secondary" style="width: 100%;">✏️ Edit Profile</a>
+        <a href="{% url 'core:resident_delete' resident.pk %}" class="btn btn-danger" style="width: 100%;">🗑️ Delete Resident</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ID Requests History -->
+  <div class="card animate-fade-in" style="margin-top: 24px;">
+    <h3 style="margin-bottom: 16px;">🎫 ID Requests History</h3>
+
+    {% if requests %}
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Request Code</th>
+              <th>Status</th>
+              <th>Purpose</th>
+              <th>Submitted At</th>
+              <th>Reviewer Details</th>
+              <th style="text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for req in requests %}
+              <tr>
+                <td><strong>{{ req.request_code }}</strong></td>
+                <td>
+                  <span class="badge badge-{{ req.status }}">
+                    {{ req.get_status_display }}
+                  </span>
+                </td>
+                <td>{{ req.purpose|default:"—" }}</td>
+                <td>{{ req.submitted_at|date:"M d, Y" }}</td>
+                <td>
+                  {% if req.reviewed_by %}
+                    <span class="muted" title="Notes: {{ req.reviewed_notes }}">{{ req.reviewed_by }}</span>
+                  {% else %}
+                    <span class="muted">—</span>
+                  {% endif %}
+                </td>
+                <td style="text-align: right;">
+                  <div class="btn-group" style="justify-content: flex-end;">
+                    {% if user.is_staff %}
+                      {% if req.status == 'submitted' or req.status == 'in_review' %}
+                        <a href="{% url 'core:idrequest_approve' req.pk %}" class="btn btn-primary btn-sm">Approve</a>
+                        <a href="{% url 'core:idrequest_reject' req.pk %}" class="btn btn-danger btn-sm">Reject</a>
+                      {% elif req.status == 'approved' %}
+                        <a href="{% url 'core:idrequest_issue' req.pk %}" class="btn btn-primary btn-sm" style="background-color: var(--success); border-color: var(--success-border);">Issue ID</a>
+                      {% endif %}
+                    {% endif %}
+                    
+                    {% if not user.is_staff and req.status == 'submitted' or req.status == 'in_review' %}
+                      <a href="{% url 'core:idrequest_delete' req.pk %}" class="btn btn-danger btn-sm">Cancel</a>
+                    {% elif user.is_staff %}
+                      <a href="{% url 'core:idrequest_delete' req.pk %}" class="btn btn-secondary btn-sm" title="Delete request record">Delete</a>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-state-icon">🎫</div>
+        <p>No ID requests have been created for this resident yet.</p>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}

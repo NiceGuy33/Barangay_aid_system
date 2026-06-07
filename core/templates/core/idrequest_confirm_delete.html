@@ -1,0 +1,20 @@
+{% extends 'core/base.html' %}
+{% block title %}Cancel ID Request{% endblock %}
+{% block content %}
+  <div class="auth-wrap">
+    <div class="card auth-card" style="border-color: var(--danger-border);">
+      <h2 style="color: var(--danger); margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+        ⚠️ Cancel ID Request
+      </h2>
+      <p style="margin-bottom: 18px; color: var(--text-main);">
+        Are you sure you want to cancel the ID request <strong>{{ idreq.request_code }}</strong> for <strong>{{ resident }}</strong>?
+      </p>
+      
+      <form method="post" style="display: flex; flex-direction: column; gap: 12px;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Yes, Cancel Request</button>
+        <a href="{% url 'core:resident_detail' resident.pk %}" class="btn btn-secondary">Go Back</a>
+      </form>
+    </div>
+  </div>
+{% endblock %}

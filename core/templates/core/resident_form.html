@@ -1,0 +1,22 @@
+{% extends 'core/base.html' %}
+{% block title %}{% if is_edit %}Edit Resident{% else %}New Resident{% endif %}{% endblock %}
+{% block content %}
+  <div class="card" style="max-width: 600px; margin: 0 auto;">
+    <h2>{% if is_edit %}Edit Resident Details{% else %}Add New Resident{% endif %}</h2>
+    
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      
+      <div class="btn-group" style="margin-top: 24px;">
+        <button class="btn btn-primary" type="submit">Save Changes</button>
+        {% if is_edit %}
+          <a href="{% url 'core:resident_detail' resident.pk %}" class="btn btn-secondary">Cancel</a>
+        {% else %}
+          <a href="{% url 'core:dashboard' %}" class="btn btn-secondary">Cancel</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+{% endblock %}
+

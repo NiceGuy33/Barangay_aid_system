@@ -1,0 +1,10 @@
+{% comment %}Simple GitHub-like card wrapper{% endcomment %}
+<div class="card">
+  {% if title %}
+    <div class="card-title">{{ title }}</div>
+  {% endif %}
+  <div class="card-body">
+    {{ content }}
+  </div>
+</div>
+

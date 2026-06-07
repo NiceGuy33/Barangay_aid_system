@@ -1,0 +1,21 @@
+<nav class="site-nav">
+  <div class="wrap">
+    <a class="brand" href="{% url 'core:dashboard' %}">Barangay <span>AID</span></a>
+
+    <div class="nav-links">
+      {% if user.is_authenticated %}
+        <a href="{% url 'core:dashboard' %}">Dashboard</a>
+        <a href="{% url 'core:resident_create' %}">New Resident</a>
+        <form id="logout-form" action="{% url 'core:logout' %}" method="post" style="display: none;">
+          {% csrf_token %}
+        </form>
+        <a href="#" onclick="document.getElementById('logout-form').submit(); return false;" class="logout-btn">Logout</a>
+      {% else %}
+        <a href="{% url 'core:dashboard' %}">Dashboard</a>
+        <a href="{% url 'core:login' %}">Login</a>
+        <a href="{% url 'core:signup' %}">Sign up</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
