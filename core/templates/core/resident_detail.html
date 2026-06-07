@@ -57,6 +57,7 @@
               <th>Request Code</th>
               <th>Status</th>
               <th>Purpose</th>
+
               <th>Submitted At</th>
               <th>Reviewer Details</th>
               <th style="text-align: right;">Actions</th>
@@ -64,7 +65,7 @@
           </thead>
           <tbody>
             {% for req in requests %}
-              <tr>
+              <tr style="border-bottom: none;">
                 <td><strong>{{ req.request_code }}</strong></td>
                 <td>
                   <span class="badge badge-{{ req.status }}">
@@ -82,6 +83,10 @@
                 </td>
                 <td style="text-align: right;">
                   <div class="btn-group" style="justify-content: flex-end;">
+                    {% if req.status == 'approved' or req.status == 'issued' %}
+                      <button onclick="showIDCard('{{ resident }}', '{{ resident.birthdate|date:"F d, Y" }}', '{{ resident.address }}', '{{ req.request_code }}')" class="btn btn-secondary btn-sm" style="color: var(--info); border-color: var(--info-border);">💳 View ID Card</button>
+                    {% endif %}
+                    
                     {% if user.is_staff %}
                       {% if req.status == 'submitted' or req.status == 'in_review' %}
                         <a href="{% url 'core:idrequest_approve' req.pk %}" class="btn btn-primary btn-sm">Approve</a>
@@ -99,6 +104,43 @@
                   </div>
                 </td>
               </tr>
+              <!-- Stepper Row -->
+              <tr>
+                <td colspan="6" style="padding: 10px 16px 20px 16px; background: rgba(255, 255, 255, 0.01); border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                  <div class="stepper-wrapper">
+                    <div class="stepper-item {% if req.status == 'submitted' %}active{% elif req.status == 'in_review' or req.status == 'approved' or req.status == 'issued' or req.status == 'rejected' %}completed{% endif %}">
+                      <div class="stepper-icon">1</div>
+                      <div class="stepper-label">Submitted</div>
+                    </div>
+                    <div class="stepper-item {% if req.status == 'in_review' %}active{% elif req.status == 'approved' or req.status == 'issued' or req.status == 'rejected' %}completed{% endif %}">
+                      <div class="stepper-icon">2</div>
+                      <div class="stepper-label">In Review</div>
+                    </div>
+                    
+                    {% if req.status == 'rejected' %}
+                      <div class="stepper-item rejected">
+                        <div class="stepper-icon">✕</div>
+                        <div class="stepper-label">Rejected</div>
+                      </div>
+                    {% else %}
+                      <div class="stepper-item {% if req.status == 'approved' %}active{% elif req.status == 'issued' %}completed{% endif %}">
+                        <div class="stepper-icon">3</div>
+                        <div class="stepper-label">Approved</div>
+                      </div>
+                      <div class="stepper-item {% if req.status == 'issued' %}completed{% endif %}">
+                        <div class="stepper-icon">4</div>
+                        <div class="stepper-label">Issued</div>
+                      </div>
+                    {% endif %}
+                  </div>
+                  
+                  {% if req.reviewed_notes %}
+                    <div style="margin-top: 10px; font-size: 0.85rem; padding: 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.02); border-left: 3px solid var(--accent-blue); text-align: left;">
+                      <strong>Review Notes:</strong> {{ req.reviewed_notes }}
+                    </div>
+                  {% endif %}
+                </td>
+              </tr>
             {% endfor %}
           </tbody>
         </table>
@@ -110,4 +152,77 @@
       </div>
     {% endif %}
   </div>
+
+  <!-- ID Card Modal -->
+  <div id="idCardModal" class="id-modal">
+    <div class="id-modal-content">
+      <span class="id-modal-close" onclick="closeIDCardModal()">&times;</span>
+      <h3 style="margin-bottom: 20px; font-size: 1.35rem;">💳 Barangay Digital ID Card</h3>
+      
+      <div id="print-id-card-area" class="id-card-container">
+        <div class="barangay-id-card">
+          <div class="card-header-gov">
+            <span class="gov-logo">🇵🇭</span>
+            <div class="gov-title-block">
+              <span class="gov-subtitle">Republic of the Philippines</span>
+              <span class="gov-title">Barangay AID System</span>
+            </div>
+          </div>
+          <div class="card-body-content">
+            <div class="card-photo-box">
+              👤
+            </div>
+            <div class="card-details-box">
+              <div class="card-name" id="modal-card-name">DELA CRUZ, JUAN</div>
+              <div class="card-detail-item">
+                <span class="card-detail-label">Birthdate</span>
+                <span class="card-detail-value" id="modal-card-birthdate">May 12, 1990</span>
+              </div>
+              <div class="card-detail-item">
+                <span class="card-detail-label">Address</span>
+                <span class="card-detail-value" id="modal-card-address">123 Rizal Street</span>
+              </div>
+            </div>
+          </div>
+          <div class="card-footer-info">
+            <span class="card-code" id="modal-card-code">BAR-1-XXXXXX</span>
+            <div class="card-signature-box">
+              <div class="card-signature-line"></div>
+              <span class="card-signature-title">Barangay Captain</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div style="display: flex; gap: 10px; justify-content: center; margin-top: 15px;">
+        <button class="btn btn-primary" onclick="window.print()">🖨️ Print ID Card</button>
+        <button class="btn btn-secondary" onclick="closeIDCardModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function showIDCard(name, birthdate, address, code) {
+      document.getElementById('modal-card-name').innerText = name.toUpperCase();
+      document.getElementById('modal-card-birthdate').innerText = birthdate;
+      document.getElementById('modal-card-address').innerText = address || 'N/A';
+      document.getElementById('modal-card-code').innerText = code;
+      
+      var modal = document.getElementById('idCardModal');
+      modal.style.display = 'flex';
+    }
+
+    function closeIDCardModal() {
+      var modal = document.getElementById('idCardModal');
+      modal.style.display = 'none';
+    }
+
+    // Close modal when clicking outside content
+    window.onclick = function(event) {
+      var modal = document.getElementById('idCardModal');
+      if (event.target == modal) {
+        modal.style.display = 'none';
+      }
+    }
+  </script>
 {% endblock %}
